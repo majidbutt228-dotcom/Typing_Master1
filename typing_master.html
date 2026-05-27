@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Typing Master · Clean GUI · Hand Guide</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    /* Main card – clean, glassmorphic */
+    .typing-master {
+      width: 95vw;
+      max-width: 1400px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.5);
+      padding: clamp(1rem, 2.5vw, 2rem);
+      transition: all 0.2s;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e293b, #334155);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    .mode-selector {
+      display: flex;
+      gap: 12px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 3rem;
+      box-shadow: inset 0 1px 2px #cbd5e1, 0 1px 1px white;
+    }
+    .mode-btn {
+      background: #e2e8f0;
+      border: none;
+      padding: 6px 20px;
+      border-radius: 2rem;
+      font-size: clamp(0.75rem, 2vw, 0.9rem);
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: #0f3b5c;
+      color: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .sub {
+      color: #475569;
+      font-size: clamp(0.7rem, 2vw, 0.85rem);
+      font-weight: 500;
+    }
+
+    /* Stats panel – modern, minimal */
+    .stats-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      background: #f1f5f9;
+      border-radius: 1.5rem;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: inset 0 1px 3px #cbd5e1, 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .stat-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 0.4rem 0.8rem;
+      flex: 1;
+      min-width: 90px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .stat-label {
+      font-size: clamp(0.65rem, 1.5vw, 0.75rem);
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #475569;
+      letter-spacing: 0.5px;
+    }
+    .stat-value {
+      font-size: clamp(1.3rem, 4vw, 2.2rem);
+      font-weight: 800;
+      font-family: 'Fira Mono', 'JetBrains Mono', monospace;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .stat-unit {
+      font-size: clamp(0.6rem, 1.5vw, 0.7rem);
+      color: #64748b;
+    }
+    .wrong .stat-value { color: #dc2626; }
+
+    /* Target text – high contrast, easy to read */
+    .target-container {
+      background: #0f172a;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .label-head {
+      font-size: clamp(0.75rem, 2vw, 0.85rem);
+      font-weight: 600;
+      color: #a5f3fc;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+    .target-text {
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
+      font-size: clamp(1.1rem, 3vw, 1.8rem);
+      line-height: 1.5;
+      word-break: break-all;
+      white-space: pre-wrap;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .char {
+      display: inline;
+      padding: 2px 4px;
+      border-radius: 8px;
+      transition: 0.05s linear;
+      font-weight: 500;
+    }
+    .correct { background-color: #22c55e; color: #ffffff; box-shadow: 0 0 0 1px #15803d; }
+    .incorrect { background-color: #ef4444; color: #ffffff; text-decoration: underline; text-decoration-thickness: 2px; }
+    .pending { background-color: #334155; color: #cbd5e6; }
+
+    /* Input area */
+    .input-area {
+      margin-bottom: 1rem;
+    }
+    #userInput {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 1.2rem;
+      padding: clamp(0.7rem, 2vw, 1.1rem);
+      font-family: 'Fira Code', monospace;
+      font-size: clamp(1rem, 2.8vw, 1.4rem);
+      color: #0f172a;
+      outline: none;
+      transition: all 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    #userInput:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+
+    /* Keyboard wrapper */
+    .keyboard-wrapper {
+      position: relative;
+      margin-top: 1.2rem;
+    }
+    .keyboard {
+      background: #eef2ff;
+      border-radius: 1.5rem;
+      padding: 0.8rem;
+      overflow-x: auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .key-row {
+      display: flex;
+      justify-content: center;
+      gap: clamp(3px, 0.8vw, 8px);
+      margin-bottom: clamp(5px, 1vh, 10px);
+    }
+    .key {
+      background: white;
+      border-radius: 10px;
+      text-align: center;
+      font-family: 'Fira Mono', monospace;
+      font-weight: 600;
+      font-size: clamp(0.7rem, 2vw, 1rem);
+      color: #1e293b;
+      padding: clamp(6px, 1.5vh, 12px) 0;
+      min-width: clamp(35px, 5vw, 65px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: 0.05s linear;
+      border: 1px solid #cbd5e1;
+    }
+    .key-pressed {
+      background: #3b82f6 !important;
+      color: white;
+      transform: scale(0.96);
+      border-color: #2563eb;
+    }
+    .special-key { min-width: clamp(45px, 8vw, 85px); }
+    .space-key { min-width: clamp(140px, 22vw, 300px); flex-grow: 1; }
+
+    /* Canvas overlay for hand guide */
+    .hand-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .hand-toggle {
+      text-align: right;
+      margin-top: 8px;
+    }
+    .hand-toggle button {
+      background: #e2e8f0;
+      border: none;
+      padding: 4px 14px;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #1e293b;
+      transition: 0.2s;
+    }
+    .hand-toggle button:hover {
+      background: #cbd5e1;
+    }
+
+    /* Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin: 1.2rem 0 0.8rem;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 0.5rem 1.4rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: clamp(0.8rem, 2vw, 0.9rem);
+      cursor: pointer;
+      color: #1e293b;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #e2e8f0;
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: #0f3b5c;
+      border-color: #0f3b5c;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #1e4a76;
+    }
+
+    /* Result panel */
+    .result-panel {
+      background: #f8fafc;
+      border-radius: 1.2rem;
+      padding: 0.8rem 1.2rem;
+      margin-top: 1rem;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+    }
+    .result-item {
+      background: white;
+      padding: 0.3rem 1rem;
+      border-radius: 2rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .result-item span:first-child { font-weight: 600; color: #475569; margin-right: 0.5rem; }
+    .result-item span:last-child { color: #0f3b5c; font-weight: 700; }
+
+    footer {
+      margin-top: 1rem;
+      font-size: 0.7rem;
+      text-align: center;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+<div class="typing-master">
+  <div class="header">
+    <h1>⌨️ TYPING MASTER</h1>
+    <div class="mode-selector">
+      <button data-mode="easy" class="mode-btn active">🌱 EASY</button>
+      <button data-mode="normal" class="mode-btn">⚡ NORMAL</button>
+      <button data-mode="hard" class="mode-btn">🔥 HARD</button>
+    </div>
+    <div class="sub">hand guide · no corrections</div>
+  </div>
+
+  <div class="stats-panel">
+    <div class="stat-card"><div class="stat-label">WPM</div><div class="stat-value" id="wpm">0</div><div class="stat-unit">words/min</div></div>
+    <div class="stat-card"><div class="stat-label">ACCURACY</div><div class="stat-value" id="accuracy">100</div><div class="stat-unit">%</div></div>
+    <div class="stat-card"><div class="stat-label">TIME</div><div class="stat-value" id="timer">0</div><div class="stat-unit">sec</div></div>
+    <div class="stat-card"><div class="stat-label">CORRECT/ERR</div><div class="stat-value" id="charStats">0/0</div><div class="stat-unit">chars</div></div>
+    <div class="stat-card wrong"><div class="stat-label">❌ WRONG WORDS</div><div class="stat-value" id="wrongWords">0</div><div class="stat-unit">mismatched</div></div>
+  </div>
+
+  <div class="target-container">
+    <div class="label-head">📖 TARGET TEXT → type exactly ↓</div>
+    <div id="targetDisplay" class="target-text"></div>
+  </div>
+
+  <div class="input-area">
+    <div class="label-head">✍️ YOUR TYPING (cannot delete or correct)</div>
+    <input type="text" id="userInput" autocomplete="off" spellcheck="false" autofocus>
+  </div>
+
+  <!-- Keyboard with hand canvas overlay -->
+  <div class="keyboard-wrapper" id="keyboardWrapper">
+    <div class="keyboard" id="keyboardRoot"></div>
+    <canvas id="handCanvas" class="hand-canvas" style="display: none;"></canvas>
+  </div>
+  <div class="hand-toggle">
+    <button id="toggleHandBtn">✋ Show Hand Guide</button>
+  </div>
+
+  <div class="action-buttons">
+    <button id="resetBtn">⟳ RESET SESSION</button>
+    <button id="nextLessonBtn" class="btn-primary">📖 NEXT LESSON</button>
+  </div>
+
+  <div id="resultPanel" class="result-panel" style="display: none;">
+    <h3>🎯 Lesson Complete!</h3>
+    <div class="result-stats">
+      <div class="result-item"><span>✅ Correct words:</span> <span id="resultCorrectWords">0</span></div>
+      <div class="result-item"><span>❌ Wrong words:</span> <span id="resultWrongWords">0</span></div>
+      <div class="result-item"><span>⏱️ Total time:</span> <span id="resultTime">0</span> sec</div>
+    </div>
+  </div>
+
+  <footer>✔️ Only forward typing allowed. Hand guide shows finger placement on home row (A S D F J K L ;) and spacebar.</footer>
+</div>
+
+<script>
+  // --------------------------------------------------------------
+  //  TYPING MASTER – CLEAN GUI, HAND GUIDE (NO WARNING)
+  // --------------------------------------------------------------
+  const TEXT_LIBRARY = {
+    easy: [
+      "cat dog fish bird sun moon star tree flower house",
+      "the quick brown fox jumps over the lazy dog",
+      "hello world this is a simple typing test for beginners"
+    ],
+    normal: [
+      "The quick brown fox jumps over the lazy dog near the riverbank.",
+      "Typing mastery is a journey of rhythm, accuracy, and flow. Practice daily to unlock your full potential.",
+      "Keep your fingers on the home row and focus on precision. Speed will follow naturally with deliberate practice."
+    ],
+    hard: [
+      "In the midst of chaos, there is also opportunity. Turn every keystroke into a step toward excellence.",
+      "To be or not to be, that is the question — whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune.",
+      "A wizard's job is to vex chumps quickly in foggy weather. Practicing complex sentences improves dexterity and cognitive flow."
+    ]
+  };
+
+  // DOM elements
+  const targetDisplay = document.getElementById("targetDisplay");
+  const userInput = document.getElementById("userInput");
+  const wpmSpan = document.getElementById("wpm");
+  const accuracySpan = document.getElementById("accuracy");
+  const timerSpan = document.getElementById("timer");
+  const charStatsSpan = document.getElementById("charStats");
+  const wrongWordsSpan = document.getElementById("wrongWords");
+  const resetBtn = document.getElementById("resetBtn");
+  const nextLessonBtn = document.getElementById("nextLessonBtn");
+  const resultPanel = document.getElementById("resultPanel");
+  const resultCorrectWords = document.getElementById("resultCorrectWords");
+  const resultWrongWords = document.getElementById("resultWrongWords");
+  const resultTime = document.getElementById("resultTime");
+  const modeBtns = document.querySelectorAll(".mode-btn");
+  const toggleHandBtn = document.getElementById("toggleHandBtn");
+  const handCanvas = document.getElementById("handCanvas");
+  const keyboardWrapper = document.getElementById("keyboardWrapper");
+
+  let currentMode = "easy";
+  let currentText = "";
+  let typed = "";
+  let startTime = null;
+  let typingActive = false;
+  let timerInterval = null;
+  let completed = false;
+  let handVisible = false;
+
+  function getRandomTextForMode(mode) {
+    const arr = TEXT_LIBRARY[mode];
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    currentText = getRandomTextForMode(mode);
+    resetSession();
+    renderHighlight();
+    updateStats();
+    modeBtns.forEach(btn => {
+      if (btn.dataset.mode === mode) btn.classList.add("active");
+      else btn.classList.remove("active");
+    });
+    if (handVisible) drawHandGuide();
+  }
+
+  function getWordsArray(str) {
+    return str.trim().split(/\s+/).filter(w => w.length > 0);
+  }
+
+  function computeWordStats() {
+    const targetWords = getWordsArray(currentText);
+    const typedWords = getWordsArray(typed);
+    let correctWords = 0, wrongWords = 0;
+    const maxLen = Math.max(targetWords.length, typedWords.length);
+    for (let i = 0; i < maxLen; i++) {
+      const tw = i < targetWords.length ? targetWords[i] : "";
+      const tyw = i < typedWords.length ? typedWords[i] : "";
+      if (tw === tyw && tw !== "") correctWords++;
+      else if (tw !== tyw && (tw !== "" || tyw !== "")) wrongWords++;
+    }
+    return { correctWords, wrongWords };
+  }
+
+  function computeCharStats() {
+    let correct = 0;
+    for (let i = 0; i < typed.length; i++) {
+      if (typed[i] === currentText[i]) correct++;
+    }
+    const errors = typed.length - correct;
+    const accuracy = typed.length === 0 ? 100 : (correct / typed.length) * 100;
+    return { correct, errors, accuracy };
+  }
+
+  function computeWPM() {
+    if (!typingActive || startTime === null || typed.length === 0 || completed) return 0;
+    const { correct } = computeCharStats();
+    const elapsedMin = (Date.now() - startTime) / 60000;
+    if (elapsedMin <= 0) return 0;
+    let wpm = (correct / 5) / elapsedMin;
+    return Math.min(350, Math.round(wpm));
+  }
+
+  function updateStats() {
+    if (completed) return;
+    const { correct, errors, accuracy } = computeCharStats();
+    const { wrongWords } = computeWordStats();
+    const wpm = computeWPM();
+    wpmSpan.innerText = wpm;
+    accuracySpan.innerText = Math.floor(accuracy);
+    charStatsSpan.innerText = `${correct}/${errors}`;
+    wrongWordsSpan.innerText = wrongWords;
+  }
+
+  function updateTimerDisplay() {
+    if (completed) return;
+    if (typingActive && startTime && !completed) {
+      timerSpan.innerText = Math.floor((Date.now() - startTime) / 1000);
+    } else {
+      timerSpan.innerText = "0";
+    }
+  }
+
+  function renderHighlight() {
+    let html = "";
+    for (let i = 0; i < currentText.length; i++) {
+      let cls = "pending";
+      if (i < typed.length) {
+        cls = typed[i] === currentText[i] ? "correct" : "incorrect";
+      }
+      const ch = currentText[i] === " " ? "&nbsp;" : escapeHtml(currentText[i]);
+      html += `<span class="char ${cls}">${ch}</span>`;
+    }
+    targetDisplay.innerHTML = html;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    }).replace(/ /g, ' ');
+  }
+
+  function finishLesson() {
+    if (completed) return;
+    if (typed.length === currentText.length) {
+      completed = true;
+      typingActive = false;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      const { correctWords, wrongWords } = computeWordStats();
+      const elapsedSec = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+      timerSpan.innerText = elapsedSec;
+      resultCorrectWords.innerText = correctWords;
+      resultWrongWords.innerText = wrongWords;
+      resultTime.innerText = elapsedSec;
+      resultPanel.style.display = "block";
+      userInput.disabled = true;
+    }
+  }
+
+  function handleInput(e) {
+    if (completed) return;
+    let raw = userInput.value;
+    const targetLen = currentText.length;
+    if (raw.length < typed.length) {
+      userInput.value = typed;
+      return;
+    }
+    if (raw.length > typed.length) {
+      if (!raw.startsWith(typed)) {
+        userInput.value = typed;
+        return;
+      }
+      let added = raw.slice(typed.length);
+      if (typed.length + added.length > targetLen) {
+        added = added.slice(0, targetLen - typed.length);
+      }
+      if (added.length > 0) {
+        typed += added;
+        userInput.value = typed;
+      } else {
+        userInput.value = typed;
+      }
+    } else if (raw.length === typed.length && raw !== typed) {
+      userInput.value = typed;
+      return;
+    }
+    if (!typingActive && typed.length > 0 && !completed) {
+      startTime = Date.now();
+      typingActive = true;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (typingActive && startTime && !completed) {
+          updateTimerDisplay();
+          updateStats();
+        }
+      }, 200);
+    }
+    renderHighlight();
+    updateStats();
+    if (typed.length === targetLen) finishLesson();
+    userInput.focus();
+  }
+
+  function blockDeletion(e) {
+    if (completed) { e.preventDefault(); return false; }
+    const forbidden = ["Backspace", "Delete", "Cut", "Paste"];
+    if (forbidden.includes(e.key) || e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault();
+      return false;
+    }
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'x' || e.key === 'v' || e.key === 'X' || e.key === 'V')) {
+      e.preventDefault();
+      return false;
+    }
+  }
+  function blockCutCopyPaste(e) {
+    if (e.type === 'cut' || e.type === 'copy' || e.type === 'paste') {
+      e.preventDefault();
+      return false;
+    }
+  }
+  function blockDragDrop(e) { e.preventDefault(); return false; }
+  function forceCursorEnd() { if (!userInput.disabled) userInput.setSelectionRange(typed.length, typed.length); }
+
+  function resetSession() {
+    if (timerInterval) clearInterval(timerInterval);
+    typed = "";
+    userInput.value = "";
+    typingActive = false;
+    startTime = null;
+    completed = false;
+    timerInterval = null;
+    timerSpan.innerText = "0";
+    userInput.disabled = false;
+    resultPanel.style.display = "none";
+    renderHighlight();
+    updateStats();
+    userInput.focus();
+    if (handVisible) drawHandGuide();
+  }
+
+  function nextLesson() {
+    currentText = getRandomTextForMode(currentMode);
+    resetSession();
+  }
+
+  // ---------- Keyboard layout ----------
+  const keyboardLayout = [
+    ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace"],
+    ["Tab", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]", "\\"],
+    ["CapsLock", "a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'", "Enter"],
+    ["Shift", "z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "Shift"],
+    ["Ctrl", "Alt", "Space", "Alt", "Ctrl"]
+  ];
+
+  function buildKeyboard() {
+    const container = document.getElementById("keyboardRoot");
+    container.innerHTML = "";
+    for (let row of keyboardLayout) {
+      const rowDiv = document.createElement("div");
+      rowDiv.className = "key-row";
+      for (let key of row) {
+        const keyDiv = document.createElement("div");
+        keyDiv.className = "key";
+        if (key === "Backspace" || key === "Tab" || key === "CapsLock" || key === "Enter" || key === "Shift")
+          keyDiv.classList.add("special-key");
+        if (key === "Space") keyDiv.classList.add("space-key");
+        keyDiv.textContent = key;
+        rowDiv.appendChild(keyDiv);
+      }
+      container.appendChild(rowDiv);
+    }
+  }
+
+  function flashKey(key) {
+    const keyMap = { " ": "Space", "Backspace": "Backspace", "Enter": "Enter", "Tab": "Tab",
+                     "Shift": "Shift", "Control": "Ctrl", "Alt": "Alt", "CapsLock": "CapsLock" };
+    let targetLabel = keyMap[key] || key;
+    const allKeys = document.querySelectorAll(".key");
+    let targetElem = null;
+    for (let el of allKeys) if (el.textContent === targetLabel) { targetElem = el; break; }
+    if (targetElem) {
+      targetElem.classList.add("key-pressed");
+      setTimeout(() => targetElem.classList.remove("key-pressed"), 120);
+    }
+  }
+
+  // ---------- Hand guide drawing ----------
+  function drawHandGuide() {
+    if (!handVisible) return;
+    const canvas = handCanvas;
+    const wrapper = keyboardWrapper;
+    if (!canvas || !wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    canvas.style.width = `${rect.width}px`;
+    canvas.style.height = `${rect.height}px`;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    const allKeys = document.querySelectorAll(".key");
+    const homeKeys = ["a", "s", "d", "f", "j", "k", "l", ";"];
+    const spaceKey = Array.from(allKeys).find(k => k.textContent === "Space");
+    const positions = [];
+    for (let key of allKeys) {
+      const label = key.textContent.toLowerCase();
+      if (homeKeys.includes(label)) {
+        const keyRect = key.getBoundingClientRect();
+        const wrapRect = wrapper.getBoundingClientRect();
+        positions.push({
+          label: label,
+          x: keyRect.left + keyRect.width/2 - wrapRect.left,
+          y: keyRect.top + keyRect.height/2 - wrapRect.top,
+          width: keyRect.width,
+          height: keyRect.height
+        });
+      }
+    }
+    positions.sort((a,b) => a.x - b.x);
+    const leftKeys = positions.filter(p => ["a","s","d","f"].includes(p.label));
+    const rightKeys = positions.filter(p => ["j","k","l",";"].includes(p.label));
+    
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    const leftFingers = ["🖐️ Pinkie", "🖕 Ring", "☝️ Middle", "👆 Index"];
+    leftKeys.forEach((pos, idx) => {
+      if (idx < leftFingers.length) {
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y - 12, 18, 0, 2 * Math.PI);
+        ctx.fillStyle = "rgba(59, 130, 246, 0.75)";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#facc15";
+        ctx.font = `bold ${Math.max(10, Math.floor(pos.width * 0.3))}px "Segoe UI"`;
+        ctx.textAlign = "center";
+        ctx.fillText(leftFingers[idx], pos.x, pos.y - 30);
+        ctx.fillStyle = "#a5f3fc";
+        ctx.font = `${Math.max(9, Math.floor(pos.width * 0.25))}px monospace`;
+        ctx.fillText(pos.label.toUpperCase(), pos.x, pos.y + 22);
+      }
+    });
+    const rightFingers = ["👉 Index", "☝️ Middle", "🖕 Ring", "🖐️ Pinkie"];
+    rightKeys.forEach((pos, idx) => {
+      if (idx < rightFingers.length) {
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y - 12, 18, 0, 2 * Math.PI);
+        ctx.fillStyle = "rgba(34, 197, 94, 0.75)";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+        ctx.fillStyle = "#facc15";
+        ctx.font = `bold ${Math.max(10, Math.floor(pos.width * 0.3))}px "Segoe UI"`;
+        ctx.fillText(rightFingers[idx], pos.x, pos.y - 30);
+        ctx.fillStyle = "#a5f3fc";
+        ctx.font = `${Math.max(9, Math.floor(pos.width * 0.25))}px monospace`;
+        ctx.fillText(pos.label.toUpperCase(), pos.x, pos.y + 22);
+      }
+    });
+    if (spaceKey) {
+      const spaceRect = spaceKey.getBoundingClientRect();
+      const wrapRect = wrapper.getBoundingClientRect();
+      const sx = spaceRect.left + spaceRect.width/2 - wrapRect.left;
+      const sy = spaceRect.top + spaceRect.height/2 - wrapRect.top;
+      ctx.beginPath();
+      ctx.ellipse(sx - 45, sy - 5, 20, 24, 0, 0, 2 * Math.PI);
+      ctx.fillStyle = "rgba(59, 130, 246, 0.75)";
+      ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 11px 'Segoe UI'";
+      ctx.fillText("👍 Left Thumb", sx - 45, sy - 18);
+      ctx.beginPath();
+      ctx.ellipse(sx + 45, sy - 5, 20, 24, 0, 0, 2 * Math.PI);
+      ctx.fillStyle = "rgba(34, 197, 94, 0.75)";
+      ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.fillText("👍 Right Thumb", sx + 45, sy - 18);
+    }
+    ctx.fillStyle = "#475569";
+    ctx.font = "italic 11px 'Segoe UI'";
+    ctx.fillText("← Home Row →", canvas.width/2, canvas.height - 8);
+    ctx.restore();
+  }
+
+  function updateHandGuide() {
+    if (handVisible) drawHandGuide();
+  }
+
+  function toggleHand() {
+    handVisible = !handVisible;
+    if (handVisible) {
+      handCanvas.style.display = "block";
+      drawHandGuide();
+      toggleHandBtn.textContent = "✋ Hide Hand Guide";
+    } else {
+      handCanvas.style.display = "none";
+      toggleHandBtn.textContent = "✋ Show Hand Guide";
+    }
+  }
+
+  const resizeObserver = new ResizeObserver(() => {
+    if (handVisible) drawHandGuide();
+  });
+
+  function init() {
+    buildKeyboard();
+    currentText = getRandomTextForMode("easy");
+    renderHighlight();
+    updateStats();
+    userInput.addEventListener("input", handleInput);
+    userInput.addEventListener("keydown", blockDeletion);
+    userInput.addEventListener("cut", blockCutCopyPaste);
+    userInput.addEventListener("copy", blockCutCopyPaste);
+    userInput.addEventListener("paste", blockCutCopyPaste);
+    userInput.addEventListener("dragstart", blockDragDrop);
+    userInput.addEventListener("drop", blockDragDrop);
+    userInput.addEventListener("click", forceCursorEnd);
+    userInput.addEventListener("focus", forceCursorEnd);
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === userInput && !completed) flashKey(e.key);
+    });
+    resetBtn.addEventListener("click", resetSession);
+    nextLessonBtn.addEventListener("click", nextLesson);
+    modeBtns.forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+    toggleHandBtn.addEventListener("click", toggleHand);
+    resizeObserver.observe(keyboardWrapper);
+    window.addEventListener("resize", () => { if (handVisible) drawHandGuide(); });
+    userInput.focus();
+  }
+
+  init();
+</script>
+</body>
+</html>
